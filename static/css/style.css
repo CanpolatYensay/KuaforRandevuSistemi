@@ -1,0 +1,330 @@
+
+/* Genel özellikler */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+
+/* Navbar */
+.navbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 70px;
+    background-color: black;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 40px;
+    z-index: 1000;
+}
+
+
+/* Logo */
+.logo {
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+
+/* Menü */
+.menu {
+    list-style: none;
+    display: flex;
+}
+
+.menu li {
+    margin-right: 10px;
+    margin-left: 10px;
+}
+
+.menu a {
+    color: white;
+    text-decoration: none;
+    border-radius: 7px;
+    padding: 10px;
+}
+
+.menu a:hover {
+    color: black;
+    background-color: white;
+    transition: 0.5s;
+}
+
+
+/* Randevu alanı arka planı */
+.arkaplan {
+    min-height: 100vh;
+
+    background-image: url("../fotograflar/bacgrand.jpeg");
+
+    background-size: cover;
+    background-position: center;
+
+    background-color: rgba(0, 0, 0, 0.4);
+    background-blend-mode: darken;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 100px 20px 30px;
+}
+
+
+/* Randevu kutusu */
+.randevuAlanı {
+    background-color: white;
+    padding: 30px;
+    width: 500px;
+    max-width: 100%;
+    border-radius: 15px;
+}
+
+.randevuAlanı h1 {
+    text-align: center;
+    color: black;
+}
+
+
+/* Uyarı mesajları */
+.uyarı {
+    text-align: center;
+    color: #c0392b;
+    margin-bottom: 15px;
+    margin-top: 5px;
+}
+
+
+/* Form alanları */
+form label {
+    font-weight: bold;
+    display: block;
+    margin-top: 10px;
+    color: black;
+}
+
+form input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+}
+
+form select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+}
+
+
+/* Form butonu */
+form button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #192f45;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+form button:disabled {
+    cursor: not-allowed;
+}
+
+
+/* Fiyat listesi arka planı */
+.fiyatArkaplan {
+    min-height: 100vh;
+
+    background-image: url("../fotograflar/Copy space surrounded by hair accessories _ Premium Photo.jpeg");
+
+    background-size: cover;
+    background-position: center;
+
+    background-color: rgba(0, 0, 0, 0.4);
+    background-blend-mode: darken;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 100px 20px 30px;
+}
+
+
+/* Fiyat listesi kutusu */
+.fiyatAlani {
+    background-color: white;
+    width: 800px;
+    max-width: 100%;
+    padding: 30px;
+    border-radius: 15px;
+}
+
+.fiyatAlani h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: black;
+}
+
+
+/* Hizmet kartları */
+.kart {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    transition: 0.3s;
+    min-height: 120px;
+    gap: 10px;
+}
+
+.kart:hover {
+    background-color: #7aadcd;
+}
+
+
+/* Kartların iki sütuna ayrılması */
+.kartAyırma {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+
+/* Hizmet açıklamaları */
+.aciklama {
+    flex: 1;
+    color: #000000;
+    padding-right: 10px;
+    min-width: 0;
+}
+
+.aciklama h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: #000000;
+}
+
+.aciklama p {
+    font-size: 14px;
+    color: #333333;
+    line-height: 1.5;
+}
+
+
+/* Fiyat kutuları */
+.fiyat {
+    background-color: #082b4f;
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    font-size: 18px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+
+/* Hakkımda bölümü */
+.hakkimda {
+    min-height: 20vh;
+    padding: 50px 30px;
+    background-color: #ffffff;
+    text-align: center;
+    font-size: 25px;
+    color: black;
+}
+
+.hakkimda h1 {
+    font-size: 35px;
+    font-style: italic;
+}
+
+
+/* Mobil uyumluluk */
+@media screen and (max-width: 768px) {
+
+    .navbar {
+        height: auto;
+        padding: 15px;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    .menu li {
+        margin: 0 5px;
+    }
+
+    .menu a {
+        font-size: 14px;
+        padding: 5px;
+    }
+
+    .arkaplan,
+    .fiyatArkaplan {
+        padding: 130px 15px 30px;
+    }
+
+    .randevuAlanı {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .randevuAlanı h1 {
+        font-size: 24px;
+    }
+
+    .fiyatAlani {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .kartAyırma {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .kart {
+        padding: 15px;
+        margin-bottom: 5px;
+    }
+
+    .fiyat {
+        padding: 15px;
+        font-size: 16px;
+    }
+
+    .aciklama h3 {
+        font-size: 16px;
+    }
+
+    .aciklama p {
+        font-size: 13px;
+    }
+
+    .hakkimda {
+        font-size: 18px;
+        padding: 30px 20px;
+    }
+
+    .hakkimda h1 {
+        font-size: 28px;
+    }
+
+}

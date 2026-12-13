@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Panel</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+
+    <h1>RANDEVULAR</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th class="baslik">Ad Soyad</th>
+                <th class="baslik">Telefon</th>
+                <th class="baslik">Hizmet</th>
+                <th class="baslik">Tarih</th>
+                <th class="baslik">Saat</th>
+                <th class="baslik">Durum</th>
+                <th class="baslik">Sil</th>
+            </tr>
+        </thead>
+
+        <tbody id="liste"></tbody>
+
+    </table>
+
+</body>
+
+</html>

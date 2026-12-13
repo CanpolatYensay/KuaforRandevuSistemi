@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kuaför Zekeriya - Yönetici Girişi</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+
+        <div class="logo">Kuaför Zekeriya</div>
+
+        <ul class="menu">
+            <li>
+                <a href="/">Ana Sayfa</a>
+            </li>
+        </ul>
+
+    </nav>
+
+    <!-- Yönetici giriş alanı -->
+    <div class="arkaplan">
+
+        <div class="randevuAlanı">
+
+            <h1>YÖNETİCİ GİRİŞİ</h1>
+
+            <!-- Hata mesajı -->
+            {% if hata %}
+                <p class="uyarı">{{ hata }}</p>
+            {% endif %}
+
+            <form action="/login" method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <label for="kullaniciAdi">
+                    Kullanıcı Adı
+                </label>
+
+                <input
+                    type="text"
+                    id="kullaniciAdi"
+                    name="kullaniciAdi"
+                    placeholder="Kullanıcı adınızı giriniz"
+                    maxlength="50"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="parola">
+                    Parola
+                </label>
+
+                <input
+                    type="password"
+                    id="parola"
+                    name="parola"
+                    placeholder="Parolanızı giriniz"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit">
+                    Giriş Yap
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

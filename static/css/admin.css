@@ -1,0 +1,39 @@
+
+/* Yönetici paneli arka planı */
+body {
+    background-image: url("../fotograflar/admin.avif");
+    background-position: center;
+}
+
+/* Randevu tablosu */
+table {
+    width: 100%;
+    background-color: rgb(149, 216, 255);
+    border-collapse: collapse;
+    border: 3px solid black;
+    text-align: center;
+}
+
+/* Tablo başlıkları */
+.baslik {
+    border-collapse: collapse;
+    border: 3px solid black;
+    padding: 15px;
+    font-size: 30px;
+}
+
+/* Gelen randevu alanı */
+td {
+    border-collapse: collapse;
+    border: 3px solid black;
+    padding: 15px;
+    font-size: 25px;
+}
+
+/* Yönetici paneli başlığı */
+h1 {
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

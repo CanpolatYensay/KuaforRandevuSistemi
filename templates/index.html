@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kuaför Zekeriya Randevu Sistemi</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">Kuaför Zekeriya</div>
+
+        <ul class="menu">
+            <li><a href="#randevu">Randevu</a></li>
+            <li><a href="#fiyatlar">Fiyat Listesi</a></li>
+            <li><a href="#hakkimda">Hakkımda</a></li>
+        </ul>
+    </nav>
+
+
+    <!-- Randevu alanı -->
+    <div class="arkaplan" id="randevu">
+
+        <div class="randevuAlanı">
+
+            <h1>KUAFÖR ZEKERİYA</h1>
+
+            <p class="uyarı" id="uyari"></p>
+
+            <form id="randevuForm">
+
+                <label for="adSoyad">İsim Soyisim</label>
+
+                <input
+                    type="text"
+                    id="adSoyad"
+                    name="adSoyad"
+                    placeholder="Ad Soyad"
+                    maxlength="100"
+                    required
+                >
+
+                <label for="telefon">Telefon Numarası</label>
+
+                <input
+                    type="tel"
+                    id="telefon"
+                    name="telefon"
+                    placeholder="05XX XXX XX XX"
+                    maxlength="15"
+                    required
+                >
+
+                <label for="hizmet">Hizmet Seçiniz</label>
+
+                <select id="hizmet" name="hizmetId" required>
+                    <option value="">Hizmet Seçiniz</option>
+                </select>
+
+                <label for="tarih">Randevu Tarihi</label>
+
+                <input
+                    type="date"
+                    id="tarih"
+                    name="tarih"
+                    required
+                >
+
+                <label for="saat">Randevu Saati</label>
+
+                <select id="saat" name="saat" required>
+
+                    <option value="">Saat Seçiniz</option>
+                    <option value="09:00">09:00</option>
+                    <option value="10:00">10:00</option>
+                    <option value="11:00">11:00</option>
+                    <option value="13:00">13:00</option>
+                    <option value="14:00">14:00</option>
+                    <option value="15:00">15:00</option>
+                    <option value="16:00">16:00</option>
+                    <option value="17:00">17:00</option>
+                    <option value="18:00">18:00</option>
+                    <option value="19:00">19:00</option>
+                    <option value="20:00">20:00</option>
+
+                </select>
+
+                <button type="submit" disabled>
+                    Randevu Al
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- Fiyat listesi -->
+    <section class="fiyatArkaplan" id="fiyatlar">
+
+        <div class="fiyatAlani">
+
+            <h2>FİYAT LİSTESİ</h2>
+
+            <div class="kartAyırma" id="fiyatListesi">
+
+                <div class="kart">
+                    <div class="aciklama">
+                        <h3>Saç Kesimi</h3>
+                        <p>Profesyonel saç kesimi yapılır.</p>
+                    </div>
+                    <div class="fiyat">500₺</div>
+                </div>
+
+                <div class="kart">
+                    <div class="aciklama">
+                        <h3>Sakal Tıraşı</h3>
+                        <p>Profesyonel sakal tıraşı yapılır.</p>
+                    </div>
+                    <div class="fiyat">200₺</div>
+                </div>
+
+                <div class="kart">
+                    <div class="aciklama">
+                        <h3>Saç + Sakal</h3>
+                        <p>
+                            Saç kesimi ve sakal tıraşı
+                            birlikte uygulanır.
+                        </p>
+                    </div>
+                    <div class="fiyat">600₺</div>
+                </div>
+
+                <div class="kart">
+                    <div class="aciklama">
+                        <h3>Saç + Sakal + Yıkama</h3>
+                        <p>
+                            Saç kesimi, sakal tıraşı ve
+                            yıkama işlemi birlikte uygulanır.
+                        </p>
+                    </div>
+                    <div class="fiyat">700₺</div>
+                </div>
+
+                <div class="kart">
+                    <div class="aciklama">
+                        <h3>Çocuk Tıraşı</h3>
+                        <p>
+                            Çocuklara uygun alanda
+                            profesyonel saç kesimi yapılır.
+                        </p>
+                    </div>
+                    <div class="fiyat">300₺</div>
+                </div>
+
+                <div class="kart">
+                    <div class="aciklama">
+                        <h3>Saç Boyama</h3>
+                        <p>
+                            Profesyonel boya ürünleri ile
+                            saç boyama işlemi yapılır.
+                        </p>
+                    </div>
+                    <div class="fiyat">1500₺</div>
+                </div>
+
+                <div class="kart">
+                    <div class="aciklama">
+                        <h3>Damat Tıraşı</h3>
+                        <p>Profesyonel damat tıraşı yapılır.</p>
+                    </div>
+                    <div class="fiyat">2000₺</div>
+                </div>
+
+                <div class="kart">
+                    <div class="aciklama">
+                        <h3>Kişisel Bakım</h3>
+                        <p>
+                            Profesyonel bakım ürünleri ile
+                            cilt bakım işlemi yapılır.
+                        </p>
+                    </div>
+                    <div class="fiyat">300₺</div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Hakkımda -->
+    <section class="hakkimda" id="hakkimda">
+
+        <h1>Hakkımda</h1>
+
+        <br>
+
+        <p>
+            Kuaför Zekeriya olarak 20 yıllık tecrübeye dayanan
+            profesyonel şekilde saç kesim ve tasarım işlemleri
+            ile uğraşan, mesleğine hakim ve severek yapan
+            bir kişiyim.
+
+            Müşteri memnuniyeti bizim için her zaman ön plandadır.
+        </p>
+
+        <br>
+
+        <p>kuaforzekeriya@gmail.com</p>
+
+    </section>
+
+
+    <!-- JavaScript bağlantısı -->
+    <script src="{{ url_for('static', filename='js/script.js') }}">
+    </script>
+
+</body>
+</html>

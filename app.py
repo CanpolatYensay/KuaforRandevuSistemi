@@ -1,6 +1,7 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template
 from config import Config
 from db import get_db_connection
+
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -9,7 +10,7 @@ app.config.from_object(Config)
 # Ana sayfa
 @app.route("/")
 def index():
-    return "Kuaför Randevu Sistemi çalışıyor."
+    return render_template("index.html")
 
 
 # Hizmetleri veri tabanından getir
