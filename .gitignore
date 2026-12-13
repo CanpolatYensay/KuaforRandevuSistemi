@@ -1,0 +1,32 @@
+# Python sanal ortamı
+venv/
+.venv/
+
+# Python önbellek dosyaları
+__pycache__/
+*.pyc
+*.pyo
+
+# Gizli ortam değişkenleri
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+
+# Test dosyaları
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Veri tabanı yedekleri
+*.bak
+*.mdf
+*.ldf
+
+# Log dosyaları
+*.log
