@@ -14,6 +14,26 @@
 
 <body>
 
+    <!-- Yönetici bilgileri ve çıkış işlemi -->
+    <div class="admin-header">
+
+        <span class="admin-kullanici">
+            Hoş geldiniz, {{ session.get('kullanici_adi') }}
+        </span>
+
+        <form action="{{ url_for('logout') }}" method="POST">
+            <input type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}">
+
+            <button type="submit" class="cikis-buton">
+                Çıkış Yap
+            </button>
+
+        </form>
+
+    </div>
+
     <h1>RANDEVULAR</h1>
 
     <table>

@@ -37,3 +37,38 @@ h1 {
     justify-content: center;
     align-items: center;
 }
+
+/* Yönetici üst bilgi alanı */
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    gap: 15px;
+}
+
+/* Yönetici kullanıcı adı */
+.admin-kullanici {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* Çıkış butonu */
+.cikis-buton {
+    background-color: #c0392b;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.cikis-buton:hover {
+    background-color: #a93226;
+}
+
+
+

@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Kuaför Zekeriya - Yönetici Girişi</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
@@ -34,16 +35,12 @@
 
             <h1>YÖNETİCİ GİRİŞİ</h1>
 
-            <!-- Hata mesajı -->
-            {% if hata %}
-                <p class="uyarı">{{ hata }}</p>
-            {% endif %}
+            <!-- Hata ve başarı mesajları -->
+            <p id="girisMesaji"
+               class="uyarı"
+               aria-live="polite"></p>
 
-            <form action="/login" method="POST">
-
-                <input type="hidden"
-                       name="csrf_token"
-                       value="{{ csrf_token }}">
+            <form id="loginForm">
 
                 <label for="kullaniciAdi">
                     Kullanıcı Adı
@@ -68,11 +65,12 @@
                     id="parola"
                     name="parola"
                     placeholder="Parolanızı giriniz"
+                    maxlength="256"
                     autocomplete="current-password"
                     required
                 >
 
-                <button type="submit">
+                <button type="submit" id="girisButon">
                     Giriş Yap
                 </button>
 
@@ -81,6 +79,131 @@
         </div>
 
     </div>
+
+    <script>
+
+        const loginForm = document.getElementById("loginForm");
+        const girisMesaji = document.getElementById("girisMesaji");
+        const girisButon = document.getElementById("girisButon");
+
+        // CSRF güvenlik tokeni
+        const csrfToken = document
+            .querySelector('meta[name="csrf-token"]')
+            .getAttribute("content");
+
+        let girisYapiliyor = false;
+
+
+        // Giriş formunun gönderilmesi
+        loginForm.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            if (girisYapiliyor) {
+                return;
+            }
+
+            girisMesaji.textContent = "";
+
+            const kullaniciAdi = document
+                .getElementById("kullaniciAdi")
+                .value.trim();
+
+            const parola = document
+                .getElementById("parola")
+                .value;
+
+
+            // Boş alan kontrolü
+            if (!kullaniciAdi || !parola) {
+
+                girisMesaji.style.color = "#c0392b";
+
+                girisMesaji.textContent =
+                    "Kullanıcı adı ve parola zorunludur.";
+
+                return;
+
+            }
+
+
+            // Tekrarlanan gönderimleri engelle
+            girisYapiliyor = true;
+
+            girisButon.disabled = true;
+
+            girisButon.textContent = "Giriş yapılıyor...";
+
+
+            try {
+
+                const response = await fetch("/api/login", {
+
+                    method: "POST",
+
+                    credentials: "same-origin",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+
+                    body: JSON.stringify({
+                        kullaniciAdi: kullaniciAdi,
+                        parola: parola
+                    })
+
+                });
+
+
+                const sonuc = await response.json();
+
+
+                // Başarısız giriş
+                if (!response.ok) {
+
+                    girisMesaji.style.color = "#c0392b";
+
+                    girisMesaji.textContent =
+                        sonuc.hata || "Giriş başarısız.";
+
+                    return;
+
+                }
+
+
+                // Başarılı giriş
+                girisMesaji.style.color = "#198754";
+
+                girisMesaji.textContent = "Giriş başarılı.";
+
+
+                // Yönetici paneline yönlendir
+                window.location.replace("/admin");
+
+
+            } catch (error) {
+
+                console.error("Giriş hatası:", error);
+
+                girisMesaji.style.color = "#c0392b";
+
+                girisMesaji.textContent =
+                    "Sunucu ile iletişim kurulamadı.";
+
+            } finally {
+
+                girisYapiliyor = false;
+
+                girisButon.disabled = false;
+
+                girisButon.textContent = "Giriş Yap";
+
+            }
+
+        });
+
+    </script>
 
 </body>
 

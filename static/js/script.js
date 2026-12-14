@@ -1,3 +1,7 @@
+// CSRF güvenlik tokeni
+const csrfToken = document
+    .querySelector('meta[name="csrf-token"]')
+    .getAttribute("content");
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -540,7 +544,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 method: "POST",
 
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
                 },
 
                 body: JSON.stringify(randevu)

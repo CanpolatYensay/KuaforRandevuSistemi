@@ -1,7 +1,12 @@
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, session, redirect, url_for
+from werkzeug.security import check_password_hash
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from functools import wraps
 from datetime import datetime, date
 from zoneinfo import ZoneInfo
+from flask_wtf.csrf import CSRFProtect, CSRFError
 import re
 import pyodbc
 
@@ -11,6 +16,38 @@ from db import get_db_connection
 
 app = Flask(__name__)
 app.config.from_object(Config)
+
+# CSRF güvenlik altyapısı
+csrf = CSRFProtect()
+csrf.init_app(app)
+
+# Giriş denemelerini sınırlandırma
+limiter = Limiter(
+    key_func=get_remote_address,
+    app=app,
+    default_limits=[],
+    storage_uri="memory://"
+)
+
+# CSRF güvenlik hatalarının yönetilmesi
+@app.errorhandler(CSRFError)
+def csrf_hatasi(error):
+
+    return jsonify({
+        "hata": "Güvenlik doğrulaması başarısız. "
+                "Lütfen sayfayı yenileyip tekrar deneyiniz."
+    }), 400
+
+
+# Giriş denemesi sınırı aşıldığında
+@app.errorhandler(429)
+def istek_siniri_hatasi(error):
+
+    return jsonify({
+        "hata": "Çok fazla giriş denemesi yaptınız. "
+                "Lütfen bir süre bekleyip tekrar deneyiniz."
+    }), 429
+
 
 
 # Ana sayfa
@@ -443,6 +480,130 @@ def dolu_saatler():
         if connection is not None:
             connection.close()
 
+# Yönetici giriş sayfası
+@app.route("/login")
+def login():
+
+    if session.get("yonetici_id"):
+        return redirect(url_for("admin"))
+
+    return render_template("login.html")
+
+
+
+# Yönetici giriş API'si
+@app.route("/api/login", methods=["POST"])
+@limiter.limit("5 per minute")
+def yonetici_giris():
+
+    connection = None
+
+    try:
+
+        veri = request.get_json(silent=True)
+
+        if not isinstance(veri, dict):
+            return jsonify({
+                "hata": "Geçersiz istek."
+            }), 400
+
+        kullanici_adi = veri.get("kullaniciAdi", "")
+        parola = veri.get("parola", "")
+
+        if not isinstance(kullanici_adi, str) or not isinstance(parola, str):
+            return jsonify({
+                "hata": "Geçersiz giriş bilgileri."
+            }), 400
+
+        kullanici_adi = kullanici_adi.strip()
+
+        if not kullanici_adi or not parola:
+            return jsonify({
+                "hata": "Kullanıcı adı ve parola zorunludur."
+            }), 400
+
+        if len(kullanici_adi) > 50 or len(parola) > 256:
+            return jsonify({
+                "hata": "Geçersiz giriş bilgileri."
+            }), 400
+
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT YoneticiID, KullaniciAdi, ParolaHash
+            FROM dbo.Yoneticiler
+            WHERE KullaniciAdi = ?
+            AND AktifMi = 1
+        """, (kullanici_adi,))
+
+        yonetici = cursor.fetchone()
+
+        cursor.close()
+
+        # Kullanıcı adı ve parola kontrolü
+        if yonetici is None or not check_password_hash(
+            yonetici.ParolaHash, parola
+        ):
+            return jsonify({
+                "hata": "Kullanıcı adı veya parola hatalı."
+            }), 401
+
+        # Önceki oturum bilgilerini temizle
+        session.clear()
+
+        # Yeni yönetici oturumu oluştur
+        session["yonetici_id"] = yonetici.YoneticiID
+        session["kullanici_adi"] = yonetici.KullaniciAdi
+        session.permanent = True
+
+        return jsonify({
+            "mesaj": "Giriş başarılı.",
+            "redirect": url_for("admin")
+        }), 200
+
+    except Exception:
+
+        app.logger.exception("Yönetici giriş hatası")
+
+        return jsonify({
+            "hata": "Giriş sırasında bir hata oluştu."
+        }), 500
+
+    finally:
+
+        if connection is not None:
+            connection.close()
+
+# Yönetici oturum kontrolü
+def yonetici_gerekli(fonksiyon):
+
+    @wraps(fonksiyon)
+    def kontrol(*args, **kwargs):
+
+        if not session.get("yonetici_id"):
+            return redirect(url_for("login"))
+
+        return fonksiyon(*args, **kwargs)
+
+    return kontrol
+
+
+# Yönetici paneli
+@app.route("/admin")
+@yonetici_gerekli
+def admin():
+
+    return render_template("admin.html")
+
+# Yönetici çıkış işlemi
+@app.route("/logout", methods=["POST"])
+@yonetici_gerekli
+def logout():
+
+    session.clear()
+
+    return redirect(url_for("login"))
 
 # Uygulamayı çalıştır
 if __name__ == "__main__":
