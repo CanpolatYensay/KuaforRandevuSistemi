@@ -1,4 +1,8 @@
 
+import re
+import os
+import logging
+from logging.handlers import RotatingFileHandler
 from flask import Flask, jsonify, render_template, request, session, redirect, url_for
 from werkzeug.security import check_password_hash
 from flask_limiter import Limiter
@@ -16,6 +20,30 @@ from db import get_db_connection
 
 app = Flask(__name__)
 app.config.from_object(Config)
+app.json.ensure_ascii = False
+
+# Loglama sistemi
+os.makedirs("logs", exist_ok=True)
+
+log_dosyasi = RotatingFileHandler(
+    "logs/uygulama.log",
+    maxBytes=5 * 1024 * 1024,
+    backupCount=3,
+    encoding="utf-8"
+)
+
+log_formati = logging.Formatter(
+    "%(asctime)s | %(levelname)s | %(message)s"
+)
+
+log_dosyasi.setFormatter(log_formati)
+
+log_dosyasi.setLevel(logging.WARNING)
+
+app.logger.addHandler(log_dosyasi)
+
+app.logger.setLevel(logging.INFO)
+
 
 # CSRF güvenlik altyapısı
 csrf = CSRFProtect()
@@ -48,6 +76,65 @@ def istek_siniri_hatasi(error):
                 "Lütfen bir süre bekleyip tekrar deneyiniz."
     }), 429
 
+
+# HTTP güvenlik başlıkları
+@app.after_request
+def guvenlik_basliklari(response):
+
+    response.headers["X-Content-Type-Options"] = "nosniff"
+
+    response.headers["X-Frame-Options"] = "DENY"
+
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+
+    response.headers["Permissions-Policy"] = (
+        "camera=(), microphone=(), geolocation=()"
+    )
+
+    # Yönetici sayfalarının önbelleğe alınmasını engelle
+    if (
+        request.path in ("/admin", "/login", "/logout")
+        or request.path.startswith("/api/admin/")
+        or request.path == "/api/login"
+    ):
+        response.headers["Cache-Control"] = "no-store"
+
+    return response
+
+# Sayfa bulunamadı hatası
+@app.errorhandler(404)
+def sayfa_bulunamadi(error):
+
+    return jsonify({
+        "hata": "İstenen sayfa bulunamadı."
+    }), 404
+
+
+# İzin verilmeyen HTTP metodu
+@app.errorhandler(405)
+def metod_hatasi(error):
+
+    response = jsonify({
+        "hata": "Bu işlem desteklenmiyor."
+    })
+
+    response.status_code = 405
+
+    if error.valid_methods:
+        response.headers["Allow"] = ", ".join(
+            error.valid_methods
+        )
+
+    return response
+
+
+# Genel sunucu hatası
+@app.errorhandler(500)
+def sunucu_hatasi(error):
+
+    return jsonify({
+        "hata": "Beklenmeyen bir sunucu hatası oluştu."
+    }), 500
 
 
 # Ana sayfa
@@ -156,13 +243,22 @@ def randevu_olustur():
 
 
         # Ad soyad kontrolü
-        if len(ad_soyad) < 3 or len(ad_soyad) > 100:
+        
+        ad_soyad = " ".join(ad_soyad.split())
+        if not 3 <= len(ad_soyad) <= 100:
 
             return jsonify({
                 "hata": "Geçerli bir ad soyad giriniz."
             }), 400
-
-
+        if not all(
+            karakter.isalpha() or karakter in " -'’"
+            for karakter in ad_soyad
+        )or not any(karakter.isalpha() for karakter in ad_soyad):
+            
+            return jsonify({
+                "hata": "Ad soyad geçersiz karakter içeriyor."
+            }), 400
+        
         # Telefon numarasını düzenle
         telefon = re.sub(r"[\s()-]", "", telefon)
 
@@ -195,7 +291,7 @@ def randevu_olustur():
 
             hizmet_id = int(hizmet_id)
 
-            if hizmet_id <= 0:
+            if not 1 <= hizmet_id <= 2147483647:
                 raise ValueError
 
         except (ValueError, TypeError):
@@ -208,6 +304,9 @@ def randevu_olustur():
         # Tarih kontrolü
         try:
 
+            if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", tarih):
+                raise ValueError
+            
             randevu_tarihi = date.fromisoformat(tarih)
 
         except ValueError:
@@ -882,4 +981,9 @@ def logout():
 
 # Uygulamayı çalıştır
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=app.config["DEBUG"]
+    )

@@ -16,7 +16,17 @@ class Config:
 
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    SESSION_COOKIE_SECURE = False
+    # Uygulama çalışma ortamı
+    APP_ENV = os.getenv("APP_ENV", "development")
+
+    # Debug modu
+    DEBUG = (
+        APP_ENV == "development"
+        and os.getenv("FLASK_DEBUG", "0") == "1"
+    )
+
+    # Canlı ortamda güvenli oturum çerezi
+    SESSION_COOKIE_SECURE = APP_ENV == "production"
 
     PERMANENT_SESSION_LIFETIME = 3600
 

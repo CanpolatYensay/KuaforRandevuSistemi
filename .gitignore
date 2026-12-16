@@ -30,3 +30,7 @@ htmlcov/
 
 # Log dosyaları
 *.log
+
+# Uygulama log dosyaları
+logs/
+*.log
