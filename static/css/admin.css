@@ -1,4 +1,3 @@
-
 /* Yönetici paneli arka planı */
 body {
     background-image: url("../fotograflar/admin.avif");
@@ -70,5 +69,178 @@ h1 {
     background-color: #a93226;
 }
 
+/* Randevu işlem butonları */
+.onayla-buton,
+.tamamla-buton,
+.iptal-buton {
+    border: none;
+    color: white;
+    padding: 8px 12px;
+    margin: 3px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Onaylama butonu */
+.onayla-buton {
+    background-color: #2980b9;
+}
+
+/* Tamamlama butonu */
+.tamamla-buton {
+    background-color: #27ae60;
+}
+
+/* İptal butonu */
+.iptal-buton {
+    background-color: #c0392b;
+}
+
+/* Buton etkileşimleri */
+.onayla-buton:hover,
+.tamamla-buton:hover,
+.iptal-buton:hover {
+    filter: brightness(0.9);
+}
+
+.onayla-buton:disabled,
+.tamamla-buton:disabled,
+.iptal-buton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
 
 
+/* Randevu silme butonu */
+.sil-buton {
+    background-color: #922b21;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.sil-buton:hover {
+    background-color: #641e16;
+}
+
+.sil-buton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Randevu filtreleme alanı */
+.filtre-alani {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 20px auto;
+    padding: 15px;
+}
+
+.filtre-grup {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.filtre-grup label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.filtre-grup input,
+.filtre-grup select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+#filtreleButon,
+#filtreTemizle {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#filtreleButon {
+    background-color: #2980b9;
+}
+
+#filtreTemizle {
+    background-color: #7f8c8d;
+}
+
+#filtreleButon:hover,
+#filtreTemizle:hover {
+    filter: brightness(0.9);
+}
+
+
+/* Randevu istatistik alanı */
+.istatistik-alani {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    width: 90%;
+    margin: 25px auto;
+}
+
+/* İstatistik kartları */
+.istatistik-kart {
+    background-color: white;
+    padding: 20px 10px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    border-top: 5px solid;
+}
+
+.istatistik-kart h3 {
+    font-size: 15px;
+    color: #34495e;
+    margin: 0 0 12px;
+}
+
+.istatistik-kart span {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+/* Durum renkleri */
+.toplam-kart {
+    border-color: #34495e;
+    color: #34495e;
+}
+
+.bekleyen-kart {
+    border-color: #d97706;
+    color: #d97706;
+}
+
+.onaylanan-kart {
+    border-color: #2980b9;
+    color: #2980b9;
+}
+
+.tamamlanan-kart {
+    border-color: #27ae60;
+    color: #27ae60;
+}
+
+.iptal-kart {
+    border-color: #c0392b;
+    color: #c0392b;
+}

@@ -596,6 +596,281 @@ def admin():
 
     return render_template("admin.html")
 
+
+
+
+
+# Yönetici paneli için randevuları listele
+@app.route("/api/admin/randevular", methods=["GET"])
+def admin_randevular():
+
+    # Yönetici oturum kontrolü
+    if not session.get("yonetici_id"):
+
+        return jsonify({
+            "hata": "Bu işlem için yönetici girişi gereklidir."
+        }), 401
+
+    connection = None
+
+    try:
+
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        # Randevu, müşteri ve hizmet tablolarını birleştir
+        cursor.execute("""
+            SELECT
+                R.RandevuID,
+                M.AdSoyad,
+                M.Telefon,
+                H.HizmetAdi,
+                H.Fiyat,
+                R.Tarih,
+                R.Saat,
+                R.Durum
+            FROM dbo.Randevular AS R
+            INNER JOIN dbo.Musteriler AS M
+                ON R.MusteriID = M.MusteriID
+            INNER JOIN dbo.Hizmetler AS H
+                ON R.HizmetID = H.HizmetID
+            ORDER BY R.Tarih DESC, R.Saat DESC
+        """)
+
+        randevu_listesi = []
+
+        # Veri tabanından gelen kayıtları düzenle
+        for row in cursor.fetchall():
+
+            randevu_listesi.append({
+                "id": row.RandevuID,
+                "adSoyad": row.AdSoyad,
+                "telefon": row.Telefon,
+                "hizmet": row.HizmetAdi,
+                "fiyat": float(row.Fiyat),
+                "tarih": row.Tarih.strftime("%Y-%m-%d"),
+                "saat": row.Saat.strftime("%H:%M"),
+                "durum": row.Durum
+            })
+
+        cursor.close()
+
+        return jsonify(randevu_listesi)
+
+    except Exception:
+
+        app.logger.exception("Randevu listeleme hatası")
+
+        return jsonify({
+            "hata": "Randevular listelenirken bir hata oluştu."
+        }), 500
+
+    finally:
+
+        if connection is not None:
+            connection.close()
+
+
+
+# Randevu durumunu güncelle
+@app.route("/api/admin/randevular/<int:randevu_id>/durum",
+           methods=["PATCH"])
+def randevu_durum_guncelle(randevu_id):
+
+    # Yönetici oturum kontrolü
+    if not session.get("yonetici_id"):
+
+        return jsonify({
+            "hata": "Yönetici girişi gereklidir."
+        }), 401
+
+    connection = None
+
+    try:
+
+        veri = request.get_json(silent=True)
+
+        if not isinstance(veri, dict):
+
+            return jsonify({
+                "hata": "Geçersiz istek."
+            }), 400
+
+        yeni_durum = veri.get("durum")
+
+        # Geçerli durumlar
+        gecerli_durumlar = [
+            "Onaylandı",
+            "Tamamlandı",
+            "İptal"
+        ]
+
+        if yeni_durum not in gecerli_durumlar:
+
+            return jsonify({
+                "hata": "Geçersiz randevu durumu."
+            }), 400
+
+        connection = get_db_connection()
+        connection.autocommit = False
+
+        cursor = connection.cursor()
+
+        # Randevunun mevcut durumunu getir
+        cursor.execute("""
+            SELECT Durum
+            FROM dbo.Randevular WITH (UPDLOCK, HOLDLOCK)
+            WHERE RandevuID = ?
+        """, (randevu_id,))
+
+        randevu = cursor.fetchone()
+
+        if randevu is None:
+
+            connection.rollback()
+
+            return jsonify({
+                "hata": "Randevu bulunamadı."
+            }), 404
+
+        mevcut_durum = randevu.Durum
+
+        # İzin verilen durum geçişleri
+        izinli_gecisler = {
+            "Bekliyor": ["Onaylandı", "İptal"],
+            "Onaylandı": ["Tamamlandı", "İptal"],
+            "Tamamlandı": [],
+            "İptal": []
+        }
+
+        if yeni_durum not in izinli_gecisler.get(
+            mevcut_durum, []
+        ):
+
+            connection.rollback()
+
+            return jsonify({
+                "hata": "Bu durum değişikliğine izin verilmiyor."
+            }), 409
+
+        # Randevu durumunu güncelle
+        cursor.execute("""
+            UPDATE dbo.Randevular
+            SET Durum = ?
+            WHERE RandevuID = ?
+        """, (yeni_durum, randevu_id))
+
+        connection.commit()
+
+        cursor.close()
+
+        return jsonify({
+            "mesaj": "Randevu durumu güncellendi.",
+            "randevuId": randevu_id,
+            "durum": yeni_durum
+        }), 200
+
+    except Exception:
+
+        if connection is not None:
+            connection.rollback()
+
+        app.logger.exception("Randevu güncelleme hatası")
+
+        return jsonify({
+            "hata": "Randevu güncellenirken hata oluştu."
+        }), 500
+
+    finally:
+
+        if connection is not None:
+            connection.close()
+
+
+# Randevu silme işlemi
+@app.route("/api/admin/randevular/<int:randevu_id>",
+           methods=["DELETE"])
+def randevu_sil(randevu_id):
+
+    # Yönetici oturum kontrolü
+    if not session.get("yonetici_id"):
+
+        return jsonify({
+            "hata": "Yönetici girişi gereklidir."
+        }), 401
+
+    connection = None
+
+    try:
+
+        connection = get_db_connection()
+        connection.autocommit = False
+
+        cursor = connection.cursor()
+
+        # Randevunun mevcut durumunu kontrol et
+        cursor.execute("""
+            SELECT Durum
+            FROM dbo.Randevular WITH (UPDLOCK, HOLDLOCK)
+            WHERE RandevuID = ?
+        """, (randevu_id,))
+
+        randevu = cursor.fetchone()
+
+        # Randevu bulunamadığında
+        if randevu is None:
+
+            connection.rollback()
+
+            return jsonify({
+                "hata": "Randevu bulunamadı."
+            }), 404
+
+        # Aktif randevuların silinmesini engelle
+        if randevu.Durum not in ["Tamamlandı", "İptal"]:
+
+            connection.rollback()
+
+            return jsonify({
+                "hata": "Sadece tamamlanmış veya iptal edilmiş "
+                        "randevular silinebilir."
+            }), 409
+
+        # Randevuyu sil
+        cursor.execute("""
+            DELETE FROM dbo.Randevular
+            WHERE RandevuID = ?
+        """, (randevu_id,))
+
+        connection.commit()
+
+        cursor.close()
+
+        return jsonify({
+            "mesaj": "Randevu başarıyla silindi.",
+            "randevuId": randevu_id
+        }), 200
+
+    except Exception:
+
+        if connection is not None:
+            connection.rollback()
+
+        app.logger.exception("Randevu silme hatası")
+
+        return jsonify({
+            "hata": "Randevu silinirken bir hata oluştu."
+        }), 500
+
+    finally:
+
+        if connection is not None:
+            connection.close()
+
+
+
+
+
 # Yönetici çıkış işlemi
 @app.route("/logout", methods=["POST"])
 @yonetici_gerekli
