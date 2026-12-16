@@ -246,10 +246,10 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
 
-        // Perşembe günü kontrolü
-        if (secilenTarih.getDay() === 4) {
+        // Çarşamba günü kontrolü
+        if (secilenTarih.getDay() === 3) {
 
-            mesajGoster("Perşembe günleri kapalıyız.");
+            mesajGoster("Çarşamba günleri kapalıyız.");
 
             tarihInput.value = "";
 

@@ -328,11 +328,11 @@ def randevu_olustur():
             }), 400
 
 
-        # Perşembe günü kontrolü
-        if randevu_tarihi.weekday() == 3:
+        # Çarşamba günü kontrolü
+        if randevu_tarihi.weekday() == 2:
 
             return jsonify({
-                "hata": "Perşembe günleri kapalıyız."
+                "hata": "Çarşamba günleri kapalıyız."
             }), 400
 
 
